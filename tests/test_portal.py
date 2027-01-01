@@ -39,7 +39,7 @@ def test_complete_details_and_valid_url_are_saved(client, clean_data):
     )
     assert response.status_code == 200
     body = response.get_data(as_text=True)
-    assert "Submission saved successfully." in body
+    assert "Submission saved successfully. DEFECT" in body
     assert "Azhar Mehmood" in body
     assert "FA23-BAI-039" in body
     assert "DevOps Lab Final" in body
