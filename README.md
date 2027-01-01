@@ -89,6 +89,7 @@ docker compose up -d
 
 ## Jenkins pipeline
 
+Jenkins job name: `fa23-bai-039-lab-final`  
 Jenkins job type: **Pipeline script from SCM**, reading `Jenkinsfile` from `main`.
 
 Every push to GitHub starts a build through a webhook (ngrok tunnel to local Jenkins). Poll SCM is not used.
