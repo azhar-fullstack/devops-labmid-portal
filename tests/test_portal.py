@@ -1,4 +1,4 @@
-"""Required Lab Mid automated tests."""
+"""Required automated tests. Storage is always a temporary folder, never the portal data."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ import app as portal
 
 @pytest.fixture(autouse=True)
 def clean_data(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
     data = tmp_path / "submissions.json"
     data.write_text("[]", encoding="utf-8")
-    monkeypatch.setattr(portal, "DATA_FILE", data)
     yield data
 
 
@@ -32,7 +32,7 @@ def test_complete_details_and_valid_url_are_saved(client, clean_data):
         data={
             "name": "Azhar Mehmood",
             "reg_no": "FA23-BAI-039",
-            "title": "DevOps Lab Mid",
+            "title": "DevOps Lab Final",
             "url": "https://github.com/azhar-fullstack/devops-labmid-portal",
         },
         follow_redirects=True,
@@ -42,7 +42,7 @@ def test_complete_details_and_valid_url_are_saved(client, clean_data):
     assert "Submission saved successfully." in body
     assert "Azhar Mehmood" in body
     assert "FA23-BAI-039" in body
-    assert "DevOps Lab Mid" in body
+    assert "DevOps Lab Final" in body
 
     saved = json.loads(Path(clean_data).read_text(encoding="utf-8"))
     assert len(saved) == 1
@@ -57,7 +57,7 @@ def test_missing_registration_number_is_rejected(client, clean_data):
         data={
             "name": "Azhar Mehmood",
             "reg_no": "",
-            "title": "DevOps Lab Mid",
+            "title": "DevOps Lab Final",
             "url": "https://github.com/azhar-fullstack/devops-labmid-portal",
         },
         follow_redirects=True,
@@ -78,7 +78,7 @@ def test_invalid_submission_url_is_rejected(client, clean_data):
         data={
             "name": "Azhar Mehmood",
             "reg_no": "FA23-BAI-039",
-            "title": "DevOps Lab Mid",
+            "title": "DevOps Lab Final",
             "url": "not-a-valid-url",
         },
         follow_redirects=True,

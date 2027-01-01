@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from urllib.parse import urlparse
@@ -12,23 +13,34 @@ from flask import Flask, flash, redirect, render_template, request, url_for
 app = Flask(__name__)
 app.secret_key = "devops-labmid-csc418"
 
-DATA_FILE = Path(__file__).resolve().parent / "submissions.json"
-
 # Simple pattern: must look like http(s)://host/...
 URL_RE = re.compile(r"^https?://[^\s/$.?#].[^\s]*$", re.IGNORECASE)
 
 
+def get_data_dir() -> Path:
+    """Read DATA_DIR on every call so tests can point storage at a temp folder."""
+    default = Path(__file__).resolve().parent / "data"
+    return Path(os.environ.get("DATA_DIR", str(default)))
+
+
+def get_data_file() -> Path:
+    return get_data_dir() / "submissions.json"
+
+
 def load_submissions() -> list[dict]:
-    if not DATA_FILE.exists():
+    data_file = get_data_file()
+    if not data_file.exists():
         return []
     try:
-        return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        return json.loads(data_file.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return []
 
 
 def save_submissions(items: list[dict]) -> None:
-    DATA_FILE.write_text(json.dumps(items, indent=2), encoding="utf-8")
+    data_dir = get_data_dir()
+    data_dir.mkdir(parents=True, exist_ok=True)
+    get_data_file().write_text(json.dumps(items, indent=2), encoding="utf-8")
 
 
 def validate_submission(name: str, reg_no: str, title: str, url: str) -> list[str]:
@@ -97,4 +109,5 @@ def index():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    port = int(os.environ.get("PORT", "5000"))
+    app.run(host="0.0.0.0", port=port, debug=False)

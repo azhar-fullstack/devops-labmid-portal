@@ -4,9 +4,12 @@ __pycache__/
 .venv/
 venv/
 env/
+data/
 submissions.json
 pytest-report.json
 test-report.json
 report-history/
+reports/
 *.log
 .DS_Store
+.env
