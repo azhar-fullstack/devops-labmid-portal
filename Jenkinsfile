@@ -39,7 +39,17 @@ pipeline {
             steps {
                 sh '''
                     SHORT_SHA=$(echo "$GIT_COMMIT" | cut -c1-7)
-                    docker build -t "$IMAGE_NAME:$BUILD_NUMBER" -t "$IMAGE_NAME:$SHORT_SHA" -t "$IMAGE_NAME:latest" .
+                    n=1
+                    until docker build -t "$IMAGE_NAME:$BUILD_NUMBER" -t "$IMAGE_NAME:$SHORT_SHA" -t "$IMAGE_NAME:latest" .
+                    do
+                      if [ "$n" -ge 5 ]; then
+                        echo "docker build failed after $n attempts"
+                        exit 1
+                      fi
+                      echo "docker build failed, retry $n/5"
+                      n=$((n+1))
+                      sleep 8
+                    done
                     docker image ls "$IMAGE_NAME"
                 '''
             }
