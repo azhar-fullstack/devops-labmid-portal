@@ -102,10 +102,24 @@ Stages, in order:
 4. **Test with Docker** — `docker run` of that image
 5. **Test with Compose** — Compose test service
 6. **Deploy** — only if both test stages pass; starts/updates the portal with the same named volume
+7. **Push to Docker Hub** — after a passing build, logs in with the Jenkins credential `dockerhub` and pushes the image tagged with the commit SHA
+8. **Health Check** — waits until the portal container is healthy and answers HTTP 200; the build fails if it does not
 
-A failing test fails the build, skips Deploy, and leaves the running portal and its data unchanged. JUnit results are published in Jenkins. Temporary test containers are removed after every run.
+A failing test fails the build, skips Deploy and later stages, and leaves the running portal and its data unchanged. JUnit results are published in Jenkins. Temporary test containers are removed after every run.
+
+Docker Hub image:
+https://hub.docker.com/r/azharmehmood32/fa23-bai-039-portal
+
+The Docker Hub username and token stay in the Jenkins credentials store, not in this repository.
 
 GitHub token / Jenkins login stay in the Jenkins credentials store, not in this repository.
+
+The Compose `portal` service has a healthcheck. You can inspect it with:
+
+```powershell
+docker compose ps
+docker inspect --format "{{.State.Health.Status}}" fa23-bai-039-portal-portal-1
+```
 
 ## Demo (Task 6)
 

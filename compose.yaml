@@ -12,6 +12,12 @@ services:
     volumes:
       - portal-data:/data
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 8s
 
   tests:
     image: fa23-bai-039-portal:${IMAGE_TAG:-latest}
